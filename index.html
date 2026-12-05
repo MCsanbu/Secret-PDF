@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret-PDF · 轻量便携 PDF 查看与批注工具</title>
+<meta name="description" content="Secret-PDF 是一款 64 位 Windows 便携版 PDF 查看器：低内存、流畅批注、无缝连续滚动、触摸屏优化、大屏 DPI 自适应。解压即用，双击运行。">
+<style>
+  :root{
+    --bg:#0b0e14;
+    --bg-2:#10141d;
+    --card:#151a26;
+    --card-2:#1a2130;
+    --line:rgba(255,255,255,.08);
+    --line-2:rgba(255,255,255,.14);
+    --text:#e8ecf4;
+    --muted:#9aa4b8;
+    --muted-2:#6b7488;
+    --brand:#ff4d4f;
+    --brand-2:#ff7a45;
+    --brand-grad:linear-gradient(135deg,#ff4d4f 0%,#ff7a45 100%);
+    --blue:#4d9fff;
+    --green:#34d399;
+    --radius:16px;
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(255,77,79,.16),transparent 60%),
+      radial-gradient(900px 500px at 0% 20%,rgba(77,159,255,.12),transparent 55%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ===== 导航 ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(11,14,20,.72);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.3px}
+  .logo-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:var(--brand-grad);
+    display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;
+    box-shadow:0 4px 14px rgba(255,77,79,.4);
+  }
+  .nav-links{display:flex;gap:6px;align-items:center}
+  .nav-links a{
+    color:var(--muted);font-size:14px;padding:7px 14px;border-radius:8px;transition:.2s;
+  }
+  .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .nav-cta{
+    background:var(--brand-grad);color:#fff !important;font-weight:600;
+    box-shadow:0 6px 18px rgba(255,77,79,.35);
+  }
+  .nav-cta:hover{filter:brightness(1.08);color:#fff !important}
+
+  /* ===== Hero ===== */
+  .hero{padding:72px 0 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);
+    border:1px solid var(--line-2);background:rgba(255,255,255,.03);
+    padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  h1{font-size:52px;line-height:1.12;letter-spacing:-1px;font-weight:800;margin-bottom:20px}
+  h1 .grad{background:var(--brand-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:18px;color:var(--muted);max-width:520px;margin-bottom:32px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:15px;
+    padding:13px 24px;border-radius:12px;transition:.2s;cursor:pointer;border:1px solid transparent;
+  }
+  .btn-primary{
+    background:var(--brand-grad);color:#fff;box-shadow:0 10px 30px rgba(255,77,79,.35);
+  }
+  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .btn-ghost{border-color:var(--line-2);color:var(--text);background:rgba(255,255,255,.03)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .btn .arrow{transition:.2s}
+  .btn-primary:hover .arrow{transform:translateY(2px)}
+  .hero-meta{display:flex;gap:22px;margin-top:26px;color:var(--muted-2);font-size:13px;flex-wrap:wrap}
+  .hero-meta span{display:inline-flex;align-items:center;gap:6px}
+  .hero-meta b{color:var(--muted);font-weight:600}
+
+  /* ===== 界面预览 Mockup ===== */
+  .mockup{position:relative}
+  .window{
+    background:var(--bg-2);border:1px solid var(--line-2);border-radius:14px;
+    overflow:hidden;box-shadow:var(--shadow);
+  }
+  .win-bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .dots{display:flex;gap:6px}
+  .dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .win-title{flex:1;text-align:center;font-size:12px;color:var(--muted-2)}
+  .toolbar{
+    display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);
+    background:#0e1320;flex-wrap:wrap;
+  }
+  .tbtn{
+    height:30px;padding:0 11px;border-radius:7px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:var(--muted);font-size:11.5px;display:inline-flex;align-items:center;gap:6px;
+  }
+  .tbtn.active{background:rgba(255,77,79,.16);border-color:rgba(255,77,79,.5);color:#ffb3b4}
+  .tsep{width:1px;height:20px;background:var(--line-2);margin:0 4px}
+  .sw{width:18px;height:18px;border-radius:5px;border:1px solid var(--line-2)}
+  .sw.red{background:#ff4d4f}.sw.blue{background:#4d9fff}.sw.green{background:#34d399}.sw.yellow{background:#fbbf24}
+  .canvas{position:relative;background:#1a202c;padding:22px 22px 0;min-height:360px}
+  .page{
+    background:#fff;border-radius:3px;box-shadow:0 8px 24px rgba(0,0,0,.4);
+    margin:0 auto 20px;width:78%;aspect-ratio:1/1.414;position:relative;overflow:hidden;
+  }
+  .page .txt{padding:26px 24px;color:#c7ccd8}
+  .page .ln{height:7px;border-radius:4px;background:#e5e9f2;margin-bottom:12px}
+  .page .ln.short{width:60%}
+  .page .ln.h{height:12px;width:40%;background:#dfe4ef;margin-bottom:16px}
+  .ink{position:absolute;stroke:#ff4d4f;stroke-width:3.5;fill:none;stroke-linecap:round}
+  .hl{position:absolute;background:rgba(251,191,36,.35);height:10px;border-radius:3px}
+  .floatbar{
+    position:absolute;right:14px;bottom:14px;display:flex;gap:4px;padding:6px;
+    background:rgba(20,26,40,.92);border:1px solid var(--line-2);border-radius:10px;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+  }
+  .fbtn{
+    width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
+    color:var(--muted);background:transparent;font-size:14px;
+  }
+  .fbtn.active{background:rgba(77,159,255,.18);color:var(--blue)}
+
+  /* ===== 通用区块 ===== */
+  section{padding:64px 0}
+  .sec-head{text-align:center;max-width:680px;margin:0 auto 48px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--brand-2);text-transform:uppercase;margin-bottom:12px}
+  h2{font-size:36px;letter-spacing:-.5px;font-weight:800;margin-bottom:14px}
+  .sec-head p{color:var(--muted);font-size:16px}
+
+  .grid{display:grid;gap:20px}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .g-2{grid-template-columns:repeat(2,1fr)}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px;transition:.25s;position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-4px);border-color:var(--line-2);background:var(--card-2)}
+  .icon{
+    width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-size:22px;margin-bottom:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  }
+  .card h3{font-size:18px;font-weight:700;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:14.5px}
+
+  /* 优势对照 */
+  .feature-list{display:flex;flex-direction:column;gap:14px}
+  .feature-item{display:flex;gap:14px;align-items:flex-start}
+  .feature-item .tick{
+    flex:none;width:22px;height:22px;border-radius:50%;background:rgba(52,211,153,.15);
+    color:var(--green);display:grid;place-items:center;font-size:13px;margin-top:2px;
+  }
+  .feature-item h4{font-size:15.5px;font-weight:600;margin-bottom:3px}
+  .feature-item p{color:var(--muted);font-size:13.5px}
+
+  /* ===== 下载区 ===== */
+  .download-box{
+    background:linear-gradient(135deg,rgba(255,77,79,.12),rgba(255,122,69,.08)),var(--card);
+    border:1px solid var(--line-2);border-radius:20px;padding:44px;text-align:center;
+  }
+  .download-box h2{margin-bottom:8px}
+  .download-box .sub{color:var(--muted);font-size:15px;margin-bottom:28px}
+  .dl-meta{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin-top:26px;color:var(--muted-2);font-size:13.5px}
+  .dl-meta span{display:inline-flex;align-items:center;gap:7px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .step .num{
+    width:30px;height:30px;border-radius:50%;background:var(--brand-grad);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:14px;
+  }
+  .step h4{font-size:15.5px;font-weight:700;margin-bottom:6px}
+  .step p{color:var(--muted);font-size:13.5px}
+
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted-2);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;gap:40px;padding-top:44px}
+    h1{font-size:38px}
+    .g-3,.g-2,.steps{grid-template-columns:1fr}
+    .nav-links a:not(.nav-cta){display:none}
+    .canvas{min-height:280px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top">
+      <span class="logo-mark">S</span>
+      Secret-PDF
+    </a>
+    <nav class="nav-links">
+      <a href="#intro">软件介绍</a>
+      <a href="#features">核心优势</a>
+      <a href="#guide">使用方式</a>
+      <a class="nav-cta" href="#download">免费下载</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="wrap hero">
+    <div>
+      <span class="badge"><span class="dot"></span>v1.1.0 · Windows 64 位便携版 · 解压即用</span>
+      <h1>轻量、流畅的<br><span class="grad">PDF 查看与批注</span>工具</h1>
+      <p class="lead">Secret-PDF 是一款为长时间阅读与批注而生的便携 PDF 查看器。低内存占用、笔迹再多也不卡、无缝连续滚动，配合触摸屏与高分屏优化——无需安装，解压后双击即可运行。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="Secret-PDF.zip" download>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载 Secret-PDF.zip
+          <span class="arrow">↓</span>
+        </a>
+        <a class="btn btn-ghost" href="#features">查看核心优势</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>71 MB</b> 压缩包</span>
+        <span>支持 <b>Windows 10 / 11</b></span>
+        <span>无需 <b>安装</b></span>
+        <span>免费使用</span>
+      </div>
+    </div>
+
+    <!-- 界面预览 -->
+    <div class="mockup">
+      <div class="window">
+        <div class="win-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="win-title">sample.pdf — Secret-PDF</span>
+        </div>
+        <div class="toolbar">
+          <span class="tbtn">打开 PDF</span>
+          <span class="tsep"></span>
+          <span class="tbtn active">✏ 画笔</span>
+          <span class="tbtn">◻ 橡皮擦</span>
+          <span class="tbtn">✥ 拖动</span>
+          <span class="tsep"></span>
+          <span class="sw red"></span><span class="sw blue"></span><span class="sw green"></span><span class="sw yellow"></span>
+          <span class="tbtn">粗细 3.0</span>
+          <span class="tsep"></span>
+          <span class="tbtn">−</span><span class="tbtn">128%</span><span class="tbtn">＋</span>
+        </div>
+        <div class="canvas">
+          <div class="page">
+            <div class="txt">
+              <div class="ln h"></div>
+              <div class="ln"></div><div class="ln short"></div>
+              <div class="ln"></div><div class="ln" style="width:82%"></div>
+              <div class="ln short"></div>
+              <div class="ln" style="width:72%"></div>
+            </div>
+            <svg class="ink" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M8 78 C 20 74, 26 70, 34 72 S 48 80, 58 76 S 74 66, 90 72"/>
+            </svg>
+            <span class="hl" style="left:22%;top:46%;width:34%"></span>
+            <span class="hl" style="left:48%;top:60%;width:22%"></span>
+          </div>
+          <div class="page" style="margin-bottom:0;opacity:.92">
+            <div class="txt">
+              <div class="ln h" style="width:46%"></div>
+              <div class="ln"></div><div class="ln short"></div>
+              <div class="ln" style="width:76%"></div>
+            </div>
+            <svg class="ink" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M12 80 C 22 76, 30 72, 40 74 S 56 84, 68 80"/>
+            </svg>
+          </div>
+          <div class="floatbar">
+            <span class="fbtn" title="拖动">⤢</span>
+            <span class="fbtn active" title="画笔">✏</span>
+            <span class="fbtn" title="橡皮擦">◻</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 软件介绍 -->
+  <section id="intro">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Overview</div>
+        <h2>软件介绍</h2>
+        <p>Secret-PDF 面向「读 + 写」一体化的 PDF 使用场景，把阅读体验与批注体验都做到极致流畅。</p>
+      </div>
+      <div class="grid g-3">
+        <div class="card">
+          <div class="icon">📖</div>
+          <h3>纯粹阅读</h3>
+          <p>无缝连续滚动布局，第 1 页下方紧接第 2 页。只渲染视口附近的页面、自动释放远处页面，翻页与滚动始终顺滑。</p>
+        </div>
+        <div class="card">
+          <div class="icon">✏️</div>
+          <h3>随手批注</h3>
+          <p>画笔支持 1–40 pt 可调粗细与任意颜色；橡皮擦支持 6–120 px 可调大小，采用「局部擦除」，只擦掉光标划过的那一小段。</p>
+        </div>
+        <div class="card">
+          <div class="icon">💾</div>
+          <h3>无损保存</h3>
+          <p>批注以独立文件随存随取，下次打开自动恢复；可把笔迹以矢量线条导出为一份新 PDF，原文件始终不被改动。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 优势 -->
+  <section id="features" style="background:rgba(255,255,255,.015);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Why Secret-PDF</div>
+        <h2>核心优势</h2>
+        <p>从内存到交互，每一项设计都围绕「流畅」与「省心」。</p>
+      </div>
+      <div class="grid g-2">
+        <div class="card">
+          <div class="icon">⚡</div>
+          <h3>低内存占用，笔迹多了也不卡</h3>
+          <p>分层缓存 + 增量重绘：已完成的笔迹合并进缓存位图，书写时只刷新笔锋经过的小区域；橡皮擦通过空间索引快速定位笔迹，只重绘受影响的小块，快速划过也不漏擦。经上万笔画压力测试仍保持流畅。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🖐️</div>
+          <h3>触摸屏优化 · 平滑缩放</h3>
+          <p>双指捏合缩放、双指拖动平移，缩放过程中页面始终可见（旧画面平滑过渡，不出现空白）。已禁用「长按右键」与按压反馈，批注时长按不再弹出方框或菜单。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🖥️</div>
+          <h3>大屏 / 高分屏自适应</h3>
+          <p>界面默认跟随系统显示缩放（DPI）自动适配，「自动」模式下文字与控件同步放大，不再出现文字溢出或过小；也可手动选择 100%–200%，设置会被记住。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🧭</div>
+          <h3>按需显示 + 快捷工具栏</h3>
+          <p>选中哪个工具，就只显示该工具自己的配置，界面更简洁。右下角悬浮快捷工具栏用简洁图标切换拖动 / 画笔 / 橡皮擦，与顶部工具栏完全同步。</p>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-top:20px">
+        <div class="card">
+          <h3 style="margin-bottom:18px">批注能力一览</h3>
+          <div class="feature-list">
+            <div class="feature-item"><span class="tick">✓</span><div><h4>画笔</h4><p>快捷键 P · 颜色块 / 自选颜色 · 粗细 1–40 pt</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>橡皮擦</h4><p>快捷键 E · 可调大小 6–120 px · 局部擦除，快速划过不漏擦</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>矢量导出</h4><p>Ctrl+Shift+S 将笔迹以矢量线条写入新 PDF，原文件不改动</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>打印</h4><p>支持全部 / 当前 / 自定义页码范围，300 DPI 输出，批注可选叠加</p></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:18px">操作与快捷键</h3>
+          <div class="feature-list">
+            <div class="feature-item"><span class="tick">✓</span><div><h4>打开文件</h4><p>点击「打开 PDF」，或直接把 PDF 拖入窗口</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>缩放 / 翻页</h4><p>Ctrl + 滚轮缩放 · 滚轮连续滚动 · PageUp / PageDown 整页跳转</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>撤销 / 保存</h4><p>Ctrl+Z / Ctrl+Y 撤销重做 · Ctrl+S 保存批注</p></div></div>
+            <div class="feature-item"><span class="tick">✓</span><div><h4>打印 / 全屏</h4><p>Ctrl+P 打印 · Ctrl+Shift+P 预览 · F11 全屏阅读 · 最近文件一键重开</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 使用方式 -->
+  <section id="guide">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Get Started</div>
+        <h2>三步开始使用</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h4>下载并解压</h4>
+          <p>下载 Secret-PDF.zip，解压到任意文件夹（建议不要直接在压缩包内运行）。</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h4>双击运行</h4>
+          <p>双击 Secret-PDF.exe 即可启动，无需安装。仅支持 64 位 Windows 10 / 11。</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h4>打开 PDF 开读</h4>
+          <p>点「打开 PDF」或把文件拖进窗口，即可连续阅读、缩放与批注。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section id="download">
+    <div class="wrap">
+      <div class="download-box">
+        <h2>下载 Secret-PDF</h2>
+        <p class="sub">解压后双击 Secret-PDF.exe 即可运行 · 免费使用</p>
+        <a class="btn btn-primary" href="Secret-PDF.zip" download style="font-size:16px;padding:15px 32px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          下载 Secret-PDF.zip
+        </a>
+        <div class="dl-meta">
+          <span>📦 文件大小约 71 MB</span>
+          <span>🪟 Windows 10 / 11（64 位）</span>
+          <span>🔓 免安装 · 便携版</span>
+          <span>v1.1.0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2025 Secret-PDF · 轻量便携 PDF 查看与批注工具</span>
+    <span>解压后双击 exe 即可运行 · 请将本页面与 Secret-PDF.zip 放在同一目录以便下载</span>
+  </div>
+</footer>
+
+</body>
+</html>
