@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secret-PDF · 轻量便携 PDF 查看与批注工具</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="logo.png">
 <meta name="description" content="Secret-PDF 是一款 64 位 Windows 便携版 PDF 查看器：低内存、流畅批注、无缝连续滚动、触摸屏优化、大屏 DPI 自适应。解压即用，双击运行。">
 <style>
   :root{
@@ -50,10 +52,9 @@
   .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.3px}
   .logo-mark{
-    width:30px;height:30px;border-radius:8px;
-    background:var(--brand-grad);
-    display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;
-    box-shadow:0 4px 14px rgba(255,77,79,.4);
+    width:32px;height:32px;border-radius:8px;
+    display:block;object-fit:contain;
+    box-shadow:0 4px 14px rgba(77,159,255,.35);
   }
   .nav-links{display:flex;gap:6px;align-items:center}
   .nav-links a{
@@ -207,7 +208,7 @@
 <header>
   <div class="wrap nav">
     <a class="logo" href="#top">
-      <span class="logo-mark">S</span>
+      <img class="logo-mark" src="logo.png" alt="Secret-PDF" width="32" height="32">
       Secret-PDF
     </a>
     <nav class="nav-links">
