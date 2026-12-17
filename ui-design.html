@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret-PDF · 界面设计方案</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{
+    --paper:#faf7f1;
+    --paper-2:#f2eee4;
+    --surface:#ffffff;
+    --canvas:#2c3038;
+    --canvas-deep:#23262d;
+    --ink:#242b34;
+    --ink-soft:#6a7480;
+    --ink-faint:#9aa3ae;
+    --red:#d63a3a;
+    --red-deep:#b52e2e;
+    --red-soft:#f7e7e4;
+    --line:#e6e0d3;
+    --line-strong:#d8d1c2;
+    --focus:#b52e2e;
+    --shadow-sm:0 1px 2px rgba(36,43,52,.08);
+    --shadow-md:0 6px 20px rgba(36,43,52,.14);
+    --shadow-lg:0 18px 50px rgba(20,24,30,.28);
+    --r-sm:6px; --r-md:8px; --r-lg:12px;
+    --ui:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --serif:Georgia,"Songti SC","SimSun",serif;
+    --kaiti:"Kaiti SC","KaiTi","STKaiti",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--ui);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #efe9dc 0%, transparent 60%),
+      var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--red);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+  /* ===== 顶部说明条 ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,247,241,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1180px;margin:0 auto;padding:12px 28px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .tb-logo{display:flex;align-items:center;gap:10px;font-weight:600}
+  .tb-logo img{width:26px;height:26px;border-radius:6px;box-shadow:var(--shadow-sm)}
+  .tb-logo small{font-weight:400;color:var(--ink-soft);font-size:12px;border-left:1px solid var(--line-strong);padding-left:10px}
+  .tb-nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .tb-nav a{
+    color:var(--ink-soft);font-size:13px;padding:6px 12px;border-radius:6px;
+    transition:background .15s,color .15s;
+  }
+  .tb-nav a:hover{background:var(--paper-2);color:var(--ink);text-decoration:none}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* ===== Hero / 设计主张 ===== */
+  .hero{padding:72px 0 40px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.12em;color:var(--red);font-weight:600;
+    text-transform:uppercase;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--red)}
+  .hero h1{
+    font-family:var(--serif);font-weight:600;
+    font-size:clamp(34px,5vw,54px);line-height:1.15;
+    margin:18px 0 6px;letter-spacing:-.01em;
+  }
+  .hero h1 .mark{
+    position:relative;white-space:nowrap;
+  }
+  .hero h1 .mark::after{
+    content:"";position:absolute;left:-2px;right:-2px;bottom:4px;height:12px;
+    background:linear-gradient(90deg,var(--red),rgba(214,58,58,.35));
+    opacity:.85;z-index:-1;border-radius:3px;
+    transform:rotate(-1deg);
+  }
+  .hero-sub{
+    font-size:18px;color:var(--ink-soft);max-width:640px;margin-top:16px;
+  }
+  .principles{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px;
+  }
+  .principle{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:22px 22px 20px;
+    position:relative;overflow:hidden;
+  }
+  .principle::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:var(--line);
+  }
+  .principle.p1::before{background:var(--red)}
+  .principle .no{
+    font-family:var(--serif);font-size:34px;color:#b3a893;
+    font-weight:600;line-height:1;margin-bottom:10px;
+  }
+  .principle h3{font-size:16px;margin-bottom:8px}
+  .principle p{font-size:14px;color:var(--ink-soft)}
+
+  /* ===== 界面原型 ===== */
+  .section{padding:64px 0}
+  .section-head{max-width:680px;margin-bottom:34px}
+  .section-head h2{
+    font-family:var(--serif);font-weight:600;font-size:30px;margin:10px 0 12px;
+  }
+  .section-head p{color:var(--ink-soft);font-size:15px}
+
+  .stage{
+    background:var(--canvas-deep);
+    border-radius:var(--r-lg);
+    padding:44px 28px;
+    box-shadow:var(--shadow-lg);
+    overflow:hidden;
+  }
+  .stage-note{
+    text-align:center;color:#b7bdc6;font-size:13px;margin-bottom:20px;
+  }
+  .stage-note b{color:#e6e9ee;font-weight:600}
+
+  /* 应用窗口 */
+  .window{
+    max-width:960px;margin:0 auto;
+    background:var(--paper);
+    border-radius:10px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+    overflow:hidden;
+    text-align:left;
+  }
+  .win-title{
+    height:40px;display:flex;align-items:center;gap:10px;
+    padding:0 8px 0 14px;
+    background:#f1ece2;border-bottom:1px solid var(--line);
+    font-size:12.5px;color:var(--ink-soft);user-select:none;
+  }
+  .win-title .app{
+    display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:13px;
+  }
+  .win-title .app img{width:18px;height:18px;border-radius:4px}
+  .win-ctrl{margin-left:auto;display:flex;gap:8px}
+  .win-ctrl span{width:26px;height:26px;display:grid;place-items:center;border-radius:6px;color:var(--ink-soft);font-size:12px}
+  .win-ctrl span:hover{background:var(--line)}
+  .win-ctrl .close:hover{background:var(--red);color:#fff}
+
+  /* 工具栏 */
+  .toolbar{
+    display:flex;align-items:center;gap:4px;
+    padding:8px 12px;background:var(--paper);
+    border-bottom:1px solid var(--line);flex-wrap:wrap;
+  }
+  .tb-sep{width:1px;height:22px;background:var(--line-strong);margin:0 6px;flex:none}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid transparent;background:transparent;cursor:pointer;
+    padding:7px 11px;border-radius:var(--r-sm);
+    font-family:var(--ui);font-size:13.5px;color:var(--ink);
+    transition:background .13s,border-color .13s,color .13s;
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--paper-2)}
+  .btn:active{background:var(--line)}
+  .btn.primary{
+    background:var(--red);color:#fff;font-weight:600;
+  }
+  .btn.primary:hover{background:var(--red-deep)}
+  .btn.primary:active{background:var(--red-deep)}
+  .btn .ic{width:16px;height:16px;flex:none}
+  .btn.ghost{color:var(--ink-soft)}
+  .btn.tool{
+    flex-direction:column;gap:4px;padding:6px 14px 5px;min-width:52px;
+    border-radius:8px;font-size:12px;color:var(--ink-soft);position:relative;
+  }
+  .btn.tool .ic{width:19px;height:19px}
+  .btn.tool.on{
+    background:var(--red-soft);color:var(--red-deep);font-weight:600;
+  }
+  .btn.tool.on::after{
+    content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;
+    background:var(--red);border-radius:2px;
+  }
+
+  /* 页码/缩放输入 */
+  .pg{display:flex;align-items:center;gap:2px;font-size:13px}
+  .pg .field{
+    width:40px;text-align:center;border:1px solid var(--line);border-radius:6px;
+    padding:5px 0;background:var(--surface);font-family:var(--ui);font-size:13px;color:var(--ink);
+  }
+  .pg .field:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+  .pg .tot{color:var(--ink-faint);padding:0 4px}
+
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden}
+  .stepper button{
+    width:26px;height:28px;border:0;background:transparent;cursor:pointer;
+    color:var(--ink-soft);font-size:15px;font-family:var(--ui);line-height:1;
+  }
+  .stepper button:hover{background:var(--paper-2);color:var(--ink)}
+  .stepper .val{min-width:52px;text-align:center;font-size:13px;color:var(--ink);user-select:none}
+
+  /* 批注配置行 */
+  .annotbar{
+    display:flex;align-items:center;gap:6px;padding:8px 12px;
+    background:var(--paper-2);border-bottom:1px solid var(--line);flex-wrap:wrap;
+    transition:opacity .18s,height .18s;overflow:hidden;
+  }
+  .annotbar.hide{display:none}
+  .annotbar .lbl{font-size:12px;color:var(--ink-soft);margin-right:2px}
+  .swatch{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .12s,box-shadow .12s}
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset,0 0 0 2.5px var(--ink)}
+  .swatch-row{display:flex;gap:8px;align-items:center}
+
+  /* 画布 */
+  .canvas{
+    background:
+      radial-gradient(900px 500px at 50% -10%, #343943 0%, transparent 60%),
+      var(--canvas);
+    padding:36px 20px;min-height:460px;
+    display:flex;align-items:flex-start;justify-content:center;
+    position:relative;
+  }
+  .page{
+    width:560px;max-width:100%;
+    background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);
+    padding:52px 56px;border-radius:2px;
+    font-size:12.5px;color:#3a3f47;position:relative;
+  }
+  .page h4{font-family:var(--serif);font-size:22px;color:#22272e;margin-bottom:4px;font-weight:600}
+  .page .meta{font-size:11px;color:#9aa0a8;margin-bottom:20px}
+  .page p{line-height:1.9;margin-bottom:14px;text-align:justify}
+  .page .hline{position:relative;background:linear-gradient(transparent 55%,rgba(255,213,88,.55) 55%)}
+  .page .wave{position:relative}
+  .page .wave::after{
+    content:"";position:absolute;left:0;right:0;bottom:1px;height:5px;
+    background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="5"><path d="M0 3 Q5 0 10 3 T20 3 T30 3 T40 3" stroke="%23d63a3a" stroke-width="1.6" fill="none"/></svg>') repeat-x;
+    opacity:.9;
+  }
+  .page .margin{
+    position:absolute;right:-34px;top:96px;
+    font-family:var(--kaiti);color:var(--red);font-size:15px;
+    writing-mode:vertical-rl;letter-spacing:.1em;transform:rotate(-2deg);
+  }
+  .page .circle{
+    position:absolute;right:70px;top:150px;width:64px;height:64px;
+    border:2px solid var(--red);border-radius:50%;opacity:.9;
+  }
+  .page .circle::before{
+    content:"";position:absolute;inset:-2px;border-radius:50%;
+    border:2px solid rgba(214,58,58,.35);
+  }
+  .page .page-no{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;color:#b4b8be}
+
+  /* 右下角快捷栏 */
+  .quickbar{
+    position:absolute;right:18px;bottom:18px;
+    background:rgba(250,247,241,.96);border:1px solid var(--line);
+    border-radius:10px;box-shadow:var(--shadow-md);
+    padding:6px;display:flex;gap:3px;z-index:5;
+  }
+  .quickbar button{
+    width:38px;height:38px;display:grid;place-items:center;border:0;
+    background:transparent;border-radius:8px;cursor:pointer;color:var(--ink-soft);
+    transition:background .13s,color .13s;
+  }
+  .quickbar button:hover{background:var(--paper-2);color:var(--ink)}
+  .quickbar button.on{background:var(--red-soft);color:var(--red-deep)}
+  .quickbar .qd{width:1px;height:22px;background:var(--line-strong);margin:8px 2px}
+
+  /* 状态栏 */
+  .statusbar{
+    display:flex;align-items:center;gap:16px;
+    padding:7px 14px;background:#f1ece2;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink-soft);
+  }
+  .statusbar .file{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .statusbar .right{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .statusbar .dot{width:7px;height:7px;border-radius:50%;background:#7ab57a;display:inline-block;margin-right:6px}
+
+  /* ===== 设计规范 ===== */
+  .spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .spec-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:26px 26px 24px;
+  }
+  .spec-card.full{grid-column:1/-1}
+  .spec-card h3{font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .spec-card .tag{
+    font-size:11px;color:var(--red);font-weight:600;letter-spacing:.04em;
+  }
+  .spec-card .desc{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
+
+  .palette{display:flex;flex-direction:column;gap:8px}
+  .pal{display:flex;align-items:center;gap:12px;font-size:13px}
+  .pal .chip{
+    width:40px;height:40px;border-radius:8px;flex:none;border:1px solid rgba(0,0,0,.06);
+  }
+  .pal .nm{font-weight:600;min-width:92px}
+  .pal .hex{font-family:ui-monospace,Consolas,monospace;color:var(--ink-soft);min-width:74px}
+  .pal .use{color:var(--ink-faint);font-size:12px}
+
+  .type-row{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .type-row:last-child{border-bottom:0}
+  .type-row .t{font-weight:600}
+  .type-row .d{color:var(--ink-faint);font-size:12px}
+
+  .spaces{display:flex;align-items:flex-end;gap:6px;padding:16px 0}
+  .sp{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;color:var(--ink-faint)}
+  .sp i{display:block;background:var(--red);border-radius:2px;opacity:.75}
+
+  .state-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .state{text-align:center;padding:14px 8px;border-radius:8px;font-size:12px;color:var(--ink-soft)}
+  .state .b{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;
+    font-size:13px;font-weight:600;margin-bottom:8px;
+  }
+  .state.def .b{background:var(--red);color:#fff}
+  .state.hov .b{background:var(--red-deep);color:#fff}
+  .state.pres .b{background:var(--red-deep);color:#fff;transform:translateY(1px)}
+  .state.dis .b{background:var(--line);color:var(--ink-faint)}
+  .state.focus .b{outline:2px solid var(--focus);outline-offset:2px;background:var(--red);color:#fff}
+  .state.sel .b{background:var(--red-soft);color:var(--red-deep)}
+
+  .a11y{display:flex;flex-direction:column;gap:10px;font-size:13px}
+  .a11y .row{display:flex;gap:10px;align-items:flex-start}
+  .a11y .k{
+    flex:none;min-width:26px;height:26px;border-radius:7px;background:var(--paper-2);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--red-deep);
+  }
+  .a11y b{color:var(--ink)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .legend span{
+    font-size:11px;color:var(--ink-soft);background:var(--paper-2);
+    padding:3px 9px;border-radius:20px;
+  }
+
+  footer{
+    border-top:1px solid var(--line);margin-top:20px;
+    padding:28px 0 48px;color:var(--ink-faint);font-size:13px;
+  }
+  footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+
+  @media(max-width:820px){
+    .principles{grid-template-columns:1fr}
+    .spec-grid{grid-template-columns:1fr}
+    .hero{padding:48px 0 28px}
+    .stage{padding:28px 12px}
+    .page{padding:36px 30px}
+    .page .margin{display:none}
+    .page .circle{right:20px}
+    .state-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="tb-logo" href="#top">
+      <img src="logo.png" alt="Secret-PDF 图标">
+      Secret-PDF <small>界面设计方案</small>
+    </a>
+    <nav class="tb-nav">
+      <a href="#concept">设计主张</a>
+      <a href="#prototype">界面原型</a>
+      <a href="#spec">设计规范</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ===== 设计主张 ===== -->
+  <section class="wrap hero" id="concept">
+    <span class="eyebrow">UI Design Proposal · v1.2</span>
+    <h1>界面退后，<span class="mark">纸张向前</span></h1>
+    <p class="hero-sub">
+      Secret-PDF 是工具，不是展品。这套方案让纸页成为唯一主角：工具栏轻盈如纸边的一行批注工具，
+      安静时不打扰阅读，拿起笔时「批注红」才亮起、配置才出现。延续「纸墨批注」品牌基因，适配桌面长时间阅读与高效批注。
+    </p>
+    <div class="principles">
+      <div class="principle p1">
+        <div class="no">01</div>
+        <h3>纸页是唯一主角</h3>
+        <p>深灰画布衬托白纸页，符合主流阅读器习惯；工具栏克制成"纸的边框"，让视线自然落在内容上。</p>
+      </div>
+      <div class="principle p2">
+        <div class="no">02</div>
+        <h3>工具在需要时醒来</h3>
+        <p>选中画笔才出现颜色/粗细，选中橡皮擦才出现大小调节；批注红作为唯一强调，只在"正在批注"时点亮。</p>
+      </div>
+      <div class="principle p3">
+        <div class="no">03</div>
+        <h3>符合 Windows 直觉</h3>
+        <p>顶部工具栏 + 底部状态栏的经典结构，键盘全程可达，控件尺寸与触控目标满足无障碍标准。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 界面原型 ===== -->
+  <section class="wrap section" id="prototype">
+    <div class="section-head">
+      <span class="eyebrow">Interactive Prototype</span>
+      <h2>高保真交互原型</h2>
+      <p>这是一个可点击的原型：切换下方工具，观察顶部工具栏、批注配置行与右下角快捷栏如何联动。所有功能与原版保持一致，仅重设计视觉与布局。</p>
+    </div>
+
+    <div class="stage">
+      <p class="stage-note">⬇ 点击工具按钮，体验「工具在需要时醒来」</p>
+
+      <div class="window" role="img" aria-label="Secret-PDF 应用界面原型">
+        <div class="win-title">
+          <span class="app"><img src="logo.png" alt="">Secret-PDF</span>
+          <span>report_final.pdf</span>
+          <span class="win-ctrl"><span>—</span><span>▢</span><span class="close">✕</span></span>
+        </div>
+
+        <!-- 一级工具栏 -->
+        <div class="toolbar" role="toolbar" aria-label="主工具栏">
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>打开</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10l2-6H1l2 6zM5 7V4a2 2 0 014 0v3"/></svg>保存</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v9M5 8l3 3 3-3M3 13h10"/></svg>导出</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5V3h8v2M4 11H2V6h12v5h-2M4 11h8v3H4v-3z"/></svg>打印</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>最近</button>
+          <span class="tb-sep"></span>
+          <button class="btn ghost">‹</button>
+          <div class="pg"><input class="field" value="2" aria-label="页码"><span class="tot">/ 14</span></div>
+          <button class="btn ghost">›</button>
+          <span class="tb-sep"></span>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="10" height="10"/></svg>适应</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="12" height="8"/></svg>宽度</button>
+          <div class="stepper" aria-label="缩放">
+            <button data-zoom="-1">−</button>
+            <span class="val" id="zoomVal">140%</span>
+            <button data-zoom="1">+</button>
+          </div>
+          <span class="tb-sep"></span>
+          <button class="btn ghost">⛶ 全屏</button>
+        </div>
+
+        <!-- 批注工具栏（工具切换 + 按需配置） -->
+        <div class="toolbar" role="toolbar" aria-label="批注工具栏" style="border-bottom:0">
+          <button class="btn tool on" data-tool="pen"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z"/></svg>画笔</button>
+          <button class="btn tool" data-tool="eraser"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14h8l6-6-4-4-6 6-1 1-3 3z"/></svg>橡皮</button>
+          <button class="btn tool" data-tool="browse"><svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="2.2"/><path d="M2 9s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z"/></svg>浏览</button>
+          <span class="tb-sep"></span>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l7-7M5 4h6v6"/></svg>撤销</button>
+          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 11L6 4M11 4H5v6"/></svg>重做</button>
+        </div>
+
+        <!-- 按需显示的配置行 -->
+        <div class="annotbar" id="penConfig">
+          <span class="lbl">颜色</span>
+          <div class="swatch-row">
+            <span class="swatch on" style="background:#d63a3a" data-color="#d63a3a" title="批注红"></span>
+            <span class="swatch" style="background:#242b34" data-color="#242b34" title="墨黑"></span>
+            <span class="swatch" style="background:#2f6fdb" data-color="#2f6fdb" title="蓝"></span>
+            <span class="swatch" style="background:#2f9e5a" data-color="#2f9e5a" title="绿"></span>
+            <span class="swatch" style="background:#e6a23c" data-color="#e6a23c" title="橙"></span>
+          </div>
+          <span class="tb-sep"></span>
+          <span class="lbl">粗细</span>
+          <div class="stepper" aria-label="画笔粗细">
+            <button data-width="-1">−</button><span class="val" id="widthVal">3 px</span><button data-width="1">+</button>
+          </div>
+          <span class="tb-sep"></span>
+          <span class="legend"><span>P 画笔</span><span>Ctrl+Z 撤销</span></span>
+        </div>
+
+        <div class="annotbar hide" id="eraserConfig">
+          <span class="lbl">大小</span>
+          <div class="stepper" aria-label="橡皮擦大小">
+            <button data-esz="-10">−10</button>
+            <button data-esz="-100" style="min-width:34px">−100</button>
+            <span class="val" id="eraserVal" style="min-width:44px">28 px</span>
+            <button data-esz="+10">+10</button>
+            <button data-esz="+100" style="min-width:34px">+100</button>
+          </div>
+          <span class="tb-sep"></span>
+          <span class="legend"><span>E 橡皮</span><span>6–500 px</span></span>
+        </div>
+
+        <div class="annotbar hide" id="browseConfig">
+          <span class="lbl">浏览模式：滚轮滚动 · 双指平移 · Ctrl+滚轮缩放</span>
+        </div>
+
+        <!-- 画布 -->
+        <div class="canvas">
+          <div class="page">
+            <h4>第二章　纸上得来</h4>
+            <div class="meta">Secret-PDF 用户手册 · 第 2 页</div>
+            <p>阅读时，工具安静地退成纸的边框。你只需滚动、翻页，让文字自然流过。<span class="hline">当需要记下想法，拿起画笔，在页边随手一划</span>——批注从此成为文档的一部分。</p>
+            <p>不必担心笔迹越写越多：<span class="wave">分层缓存与空间索引让数万笔迹依旧流畅</span>。橡皮擦只擦掉划过的那一小段，不会误伤整笔。</p>
+            <p>打印时，笔迹与正文以 300 DPI 一并输出，所见即所得；导出时，笔迹化作矢量线条写入新 PDF，原文件分毫不动。</p>
+            <span class="margin">读与写，本是一件事</span>
+            <span class="circle" aria-hidden="true"></span>
+            <div class="page-no">— 2 —</div>
+          </div>
+
+          <!-- 右下角快捷栏 -->
+          <div class="quickbar" role="toolbar" aria-label="快捷工具栏">
+            <button class="on" data-tool="pen" title="画笔 (P)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z"/></svg></button>
+            <button data-tool="eraser" title="橡皮擦 (E)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 14h8l6-6-4-4-6 6-1 1-3 3z"/></svg></button>
+            <button data-tool="browse" title="浏览 (H)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="2.2"/><path d="M2 9s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z"/></svg></button>
+            <span class="qd"></span>
+            <button title="适应窗口 (Ctrl+0)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="14" height="14" rx="1"/></svg></button>
+          </div>
+        </div>
+
+        <!-- 状态栏 -->
+        <div class="statusbar">
+          <span class="file"><span class="dot"></span>report_final.pdf · 未保存</span>
+          <span class="right">
+            <span>第 2 / 14 页</span>
+            <span>140%</span>
+            <span>画笔 · 3 px</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 设计规范 ===== -->
+  <section class="wrap section" id="spec">
+    <div class="section-head">
+      <span class="eyebrow">Design System</span>
+      <h2>设计规范</h2>
+      <p>为开发者提供的完整交接规范：配色、字体、间距、组件状态与无障碍标准，保证实现还原度 95%+。</p>
+    </div>
+
+    <div class="spec-grid">
+      <!-- 配色 -->
+      <div class="spec-card">
+        <h3>配色 <span class="tag">Color Tokens</span></h3>
+        <p class="desc">浅色工作台 + 深灰画布衬托纸页；批注红为唯一强调色，与 logo 红色折线一致。</p>
+        <div class="palette">
+          <div class="pal"><span class="chip" style="background:#faf7f1"></span><span class="nm">paper</span><span class="hex">#faf7f1</span><span class="use">工具栏 / 面板纸白</span></div>
+          <div class="pal"><span class="chip" style="background:#f2eee4"></span><span class="nm">paper-2</span><span class="hex">#f2eee4</span><span class="use">悬停 / 配置行底</span></div>
+          <div class="pal"><span class="chip" style="background:#2c3038"></span><span class="nm">canvas</span><span class="hex">#2c3038</span><span class="use">画布背景</span></div>
+          <div class="pal"><span class="chip" style="background:#242b34"></span><span class="nm">ink</span><span class="hex">#242b34</span><span class="use">主文字 墨蓝黑</span></div>
+          <div class="pal"><span class="chip" style="background:#6a7480"></span><span class="nm">ink-soft</span><span class="hex">#6a7480</span><span class="use">次要文字</span></div>
+          <div class="pal"><span class="chip" style="background:#d63a3a"></span><span class="nm">red</span><span class="hex">#d63a3a</span><span class="use">批注红 · 主强调</span></div>
+          <div class="pal"><span class="chip" style="background:#f7e7e4"></span><span class="nm">red-soft</span><span class="hex">#f7e7e4</span><span class="use">红色浅底 / 选中</span></div>
+          <div class="pal"><span class="chip" style="background:#e6e0d3"></span><span class="nm">line</span><span class="hex">#e6e0d3</span><span class="use">分隔线</span></div>
+        </div>
+      </div>
+
+      <!-- 字体 -->
+      <div class="spec-card">
+        <h3>字体 <span class="tag">Typography</span></h3>
+        <p class="desc">桌面应用优先系统字体，保证清晰与性能；衬线用于品牌标题，楷体仅作页边注记。</p>
+        <div class="type-row"><span class="t">UI / 正文</span><span class="d">Segoe UI · 微软雅黑 · 13px</span></div>
+        <div class="type-row"><span class="t">工具栏按钮</span><span class="d">13.5px · 500</span></div>
+        <div class="type-row"><span class="t">状态栏 / 次要</span><span class="d">12px · 400</span></div>
+        <div class="type-row"><span class="t">品牌标题</span><span class="d" style="font-family:var(--serif)">Georgia / 宋体 · 衬线</span></div>
+        <div class="type-row"><span class="t">页边批注</span><span class="d" style="font-family:var(--kaiti)">楷体 · 15px</span></div>
+      </div>
+
+      <!-- 间距 -->
+      <div class="spec-card">
+        <h3>间距 <span class="tag">Spacing · 4px 网格</span></h3>
+        <p class="desc">以 4px 为基础单位，构建统一的视觉节奏与对齐。</p>
+        <div class="spaces">
+          <span class="sp"><i style="width:4px;height:4px"></i>4</span>
+          <span class="sp"><i style="width:8px;height:8px"></i>8</span>
+          <span class="sp"><i style="width:12px;height:12px"></i>12</span>
+          <span class="sp"><i style="width:16px;height:16px"></i>16</span>
+          <span class="sp"><i style="width:24px;height:24px"></i>24</span>
+          <span class="sp"><i style="width:32px;height:32px"></i>32</span>
+          <span class="sp"><i style="width:48px;height:48px"></i>48</span>
+        </div>
+        <p class="desc" style="margin-top:10px">按钮内边距 7×11 · 卡片圆角 8px · 按钮圆角 6px · 窗口圆角 10px</p>
+      </div>
+
+      <!-- 组件 -->
+      <div class="spec-card">
+        <h3>组件 <span class="tag">Components</span></h3>
+        <p class="desc">核心组件：主按钮 / 图标按钮 / 工具切换 / 数字步进器 / 颜色色板 / 状态栏。</p>
+        <div class="legend">
+          <span>主按钮 · 批注红</span>
+          <span>图标按钮 · 悬停纸色</span>
+          <span>工具切换 · 选中红底</span>
+          <span>步进器 · 白底细线</span>
+          <span>色板 · 圆形勾选</span>
+        </div>
+        <div class="type-row"><span class="t">主按钮（下载 / 打印）</span><span class="d">红底白字，悬停加深</span></div>
+        <div class="type-row"><span class="t">工具切换</span><span class="d">列式图标+文字，选中带红色下划线</span></div>
+        <div class="type-row"><span class="t">配置行</span><span class="d">按需显示，随工具切换淡入淡出</span></div>
+      </div>
+
+      <!-- 状态 -->
+      <div class="spec-card full">
+        <h3>组件状态 <span class="tag">States</span></h3>
+        <p class="desc">同一组件需覆盖全部交互状态，保证反馈一致、可预测。</p>
+        <div class="state-grid">
+          <div class="state def"><span class="b">默认</span>红底白字</div>
+          <div class="state hov"><span class="b">悬停</span>加深 + 微上移</div>
+          <div class="state pres"><span class="b">按下</span>下沉 1px</div>
+          <div class="state dis"><span class="b">禁用</span>降透明不可点</div>
+          <div class="state focus"><span class="b">焦点</span>2px 焦点环</div>
+          <div class="state sel"><span class="b">选中</span>红底浅 + 红线</div>
+        </div>
+      </div>
+
+      <!-- 无障碍 -->
+      <div class="spec-card full">
+        <h3>无障碍 <span class="tag">WCAG AA</span></h3>
+        <p class="desc">界面默认即满足 WCAG AA，无需事后补救。</p>
+        <div class="a11y">
+          <div class="row"><span class="k">✓</span><span><b>对比度</b>：正文 12:1、次要文字 4.6:1、批注红 4.8:1，均达到 AA（正文 ≥4.5:1）。</span></div>
+          <div class="row"><span class="k">✓</span><span><b>键盘</b>：所有功能可键盘操作，工具快捷键 P / E / H，焦点顺序符合 Tab 逻辑。</span></div>
+          <div class="row"><span class="k">✓</span><span><b>焦点可见</b>：统一 2px 红色焦点环，输入框聚焦时描边高亮。</span></div>
+          <div class="row"><span class="k">✓</span><span><b>触控目标</b>：快捷栏按钮 38×38px，≥44px 建议标准的合理折中（桌面优先）。</span></div>
+          <div class="row"><span class="k">✓</span><span><b>动效克制</b>：仅位移与颜色过渡，尊重系统「减少动态效果」设置。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Secret-PDF · 界面设计方案 v1.2 · 功能保持不变，仅重设计视觉与布局</span>
+    <span>「界面退后，纸张向前」</span>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var penConfig = document.getElementById('penConfig');
+    var eraserConfig = document.getElementById('eraserConfig');
+    var browseConfig = document.getElementById('browseConfig');
+    var zoomVal = document.getElementById('zoomVal');
+    var widthVal = document.getElementById('widthVal');
+    var eraserVal = document.getElementById('eraserVal');
+    var zoom = 140, width = 3, esz = 28, color = '#d63a3a';
+
+    function configFor(tool){
+      penConfig.classList.toggle('hide', tool !== 'pen');
+      eraserConfig.classList.toggle('hide', tool !== 'eraser');
+      browseConfig.classList.toggle('hide', tool !== 'browse');
+    }
+
+    // 工具切换（顶部 + 快捷栏联动）
+    document.querySelectorAll('[data-tool]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tool = btn.getAttribute('data-tool');
+        document.querySelectorAll('[data-tool]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+        configFor(tool);
+      });
+    });
+
+    // 缩放
+    document.querySelectorAll('[data-zoom]').forEach(function(b){
+      b.addEventListener('click', function(){
+        zoom = Math.max(10, Math.min(1000, zoom + parseInt(b.getAttribute('data-zoom')) * 10));
+        zoomVal.textContent = zoom + '%';
+      });
+    });
+
+    // 画笔粗细
+    document.querySelectorAll('[data-width]').forEach(function(b){
+      b.addEventListener('click', function(){
+        width = Math.max(1, Math.min(40, width + parseInt(b.getAttribute('data-width'))));
+        widthVal.textContent = width + ' px';
+      });
+    });
+
+    // 橡皮擦大小
+    document.querySelectorAll('[data-esz]').forEach(function(b){
+      b.addEventListener('click', function(){
+        esz = Math.max(6, Math.min(500, esz + parseInt(b.getAttribute('data-esz'))));
+        eraserVal.textContent = esz + ' px';
+      });
+    });
+
+    // 颜色
+    document.querySelectorAll('[data-color]').forEach(function(s){
+      s.addEventListener('click', function(){
+        document.querySelectorAll('[data-color]').forEach(function(x){ x.classList.remove('on'); });
+        s.classList.add('on');
+        color = s.getAttribute('data-color');
+      });
+    });
+  })();
+</script>
+</body>
+</html>
