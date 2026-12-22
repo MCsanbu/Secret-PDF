@@ -1,0 +1,328 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:SecretNote.Core.Drawing"
+        xmlns:controls="using:SecretNote.App.Controls"
+        x:Class="SecretNote.App.MainWindow"
+        Title="Secret-Note"
+        Width="1280" Height="820"
+        MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveAnnotationsCommand}" />
+        <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
+        <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+        <KeyBinding Gesture="F11" Command="{Binding FullScreenCommand}" />
+        <KeyBinding Gesture="Ctrl+1" Command="{Binding ZoomActualCommand}" />
+        <KeyBinding Gesture="Ctrl+0" Command="{Binding ZoomFitCommand}" />
+    </Window.KeyBindings>
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="CanvasBrush" Color="#2C3038" />
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- Ribbon 分组框样式 -->
+        <Style Selector="Border.ribbon-group">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemChromeHighColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="4,4,4,2" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="TextBlock.ribbon-group-header">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+        <Style Selector="Button.ribbon-btn">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="MinWidth" Value="44" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+
+        <!-- ===== 顶部 Ribbon（TabControl 实现选项卡 + 分组） ===== -->
+        <TabControl DockPanel.Dock="Top" TabStripPlacement="Top" Padding="4">
+
+            <!-- 文件 -->
+            <TabItem Header="文件">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="打开" Command="{Binding OpenCommand}" ToolTip.Tip="打开文档 (Ctrl+O)" />
+                                <Button Classes="ribbon-btn" Content="保存批注" Command="{Binding SaveAnnotationsCommand}" ToolTip.Tip="保存批注 (Ctrl+S)" />
+                                <Button Classes="ribbon-btn" Content="另存为" Command="{Binding NotifyCommand}" CommandParameter="另存为" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="文档" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="导出 PDF" Command="{Binding NotifyCommand}" CommandParameter="导出 PDF" />
+                                <Button Classes="ribbon-btn" Content="打印" Command="{Binding NotifyCommand}" CommandParameter="打印" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="输出" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="设置" Command="{Binding NotifyCommand}" CommandParameter="设置" />
+                                <Button Classes="ribbon-btn" Content="关于" Command="{Binding NotifyCommand}" CommandParameter="关于" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="应用" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 开始 -->
+            <TabItem Header="开始">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="撤销" Command="{Binding UndoCommand}" ToolTip.Tip="撤销 (Ctrl+Z)" />
+                                <Button Classes="ribbon-btn" Content="重做" Command="{Binding RedoCommand}" ToolTip.Tip="重做 (Ctrl+Y)" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="编辑" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="选择" Command="{Binding NotifyCommand}" CommandParameter="选择" />
+                                <Button Classes="ribbon-btn" Content="平移" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Pan}" ToolTip.Tip="平移 (H)" />
+                                <Button Classes="ribbon-btn" Content="删除" Command="{Binding NotifyCommand}" CommandParameter="删除" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="工具" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 插入 -->
+            <TabItem Header="插入">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="图片" Command="{Binding NotifyCommand}" CommandParameter="插入图片" />
+                                <Button Classes="ribbon-btn" Content="文字" Command="{Binding NotifyCommand}" CommandParameter="插入文字" />
+                                <Button Classes="ribbon-btn" Content="形状" Command="{Binding NotifyCommand}" CommandParameter="插入形状" />
+                                <Button Classes="ribbon-btn" Content="便签" Command="{Binding NotifyCommand}" CommandParameter="插入便签" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="内容" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 绘图 -->
+            <TabItem Header="绘图">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="钢笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Pen}" ToolTip.Tip="钢笔 (P)" />
+                                <Button Classes="ribbon-btn" Content="铅笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Pencil}" />
+                                <Button Classes="ribbon-btn" Content="荧光笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Highlighter}" />
+                                <Button Classes="ribbon-btn" Content="橡皮擦" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Eraser}" ToolTip.Tip="橡皮擦 (E)" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="工具" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="直线" Command="{Binding SetShapeCommand}" CommandParameter="{x:Static core:ShapeType.Line}" />
+                                <Button Classes="ribbon-btn" Content="矩形" Command="{Binding SetShapeCommand}" CommandParameter="{x:Static core:ShapeType.Rectangle}" />
+                                <Button Classes="ribbon-btn" Content="圆形" Command="{Binding SetShapeCommand}" CommandParameter="{x:Static core:ShapeType.Ellipse}" />
+                                <Button Classes="ribbon-btn" Content="箭头" Command="{Binding SetShapeCommand}" CommandParameter="{x:Static core:ShapeType.Arrow}" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="图形" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 页面 -->
+            <TabItem Header="页面">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="上一页" Command="{Binding PreviousPageCommand}" />
+                                <Button Classes="ribbon-btn" Content="下一页" Command="{Binding NextPageCommand}" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="导航" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="放大" Command="{Binding ZoomInCommand}" />
+                                <Button Classes="ribbon-btn" Content="缩小" Command="{Binding ZoomOutCommand}" />
+                                <Button Classes="ribbon-btn" Content="实际大小" Command="{Binding ZoomActualCommand}" ToolTip.Tip="实际大小 (Ctrl+1)" />
+                                <Button Classes="ribbon-btn" Content="适应窗口" Command="{Binding ZoomFitCommand}" ToolTip.Tip="适应窗口 (Ctrl+0)" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="缩放" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 演示 -->
+            <TabItem Header="演示">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="开始演示" Command="{Binding NotifyCommand}" CommandParameter="演示模式" />
+                                <Button Classes="ribbon-btn" Content="上一页" Command="{Binding PreviousPageCommand}" />
+                                <Button Classes="ribbon-btn" Content="下一页" Command="{Binding NextPageCommand}" />
+                                <Button Classes="ribbon-btn" Content="全屏" Command="{Binding FullScreenCommand}" ToolTip.Tip="全屏 (F11)" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="演示" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- AI -->
+            <TabItem Header="AI">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="AI 文档辅助" Command="{Binding NotifyCommand}" CommandParameter="AI 文档辅助" />
+                                <Button Classes="ribbon-btn" Content="AI 手写识别" Command="{Binding NotifyCommand}" CommandParameter="AI 手写识别" />
+                                <Button Classes="ribbon-btn" Content="AI 内容理解" Command="{Binding NotifyCommand}" CommandParameter="AI 内容理解" />
+                                <Button Classes="ribbon-btn" Content="AI 笔记整理" Command="{Binding NotifyCommand}" CommandParameter="AI 笔记整理" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="AI 辅助" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+            <!-- 视图 -->
+            <TabItem Header="视图">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Border Classes="ribbon-group">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ribbon-btn" Content="连续滚动" Command="{Binding NotifyCommand}" CommandParameter="连续滚动" />
+                                <Button Classes="ribbon-btn" Content="全屏" Command="{Binding FullScreenCommand}" />
+                                <Button Classes="ribbon-btn" Content="显示比例" Command="{Binding NotifyCommand}" CommandParameter="显示比例" />
+                            </StackPanel>
+                            <TextBlock Classes="ribbon-group-header" Text="视图" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- ===== 底部状态栏 ===== -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource SystemChromeMediumLowColor}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemChromeHighColor}">
+            <Grid ColumnDefinitions="*,Auto" Margin="12,6">
+                <TextBlock Grid.Column="0" Text="{Binding StatusText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
+                    <TextBlock Text="{Binding PageInfoText}" />
+                    <TextBlock Text="{Binding ZoomText}" />
+                    <TextBlock Text="{Binding ToolText}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== 左侧页面导航 ===== -->
+        <Border DockPanel.Dock="Left" Width="176" Background="{DynamicResource SystemChromeLowColor}" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource SystemChromeHighColor}">
+            <DockPanel Margin="8">
+                <TextBlock DockPanel.Dock="Top" Text="页面" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <ScrollViewer>
+                    <StackPanel Spacing="8">
+                        <Border Background="White" BorderBrush="{DynamicResource SystemChromeHighColor}" BorderThickness="1" HorizontalAlignment="Center">
+                            <Image Source="{Binding CurrentImage}" Width="132" MaxHeight="180" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== 右侧笔盒 ===== -->
+        <Border DockPanel.Dock="Right" Width="228" Background="{DynamicResource SystemChromeLowColor}" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource SystemChromeHighColor}">
+            <ScrollViewer>
+                <StackPanel Margin="12" Spacing="10">
+                    <TextBlock Text="笔盒" FontWeight="SemiBold" />
+
+                    <TextBlock Text="工具" Foreground="{DynamicResource SystemChromeDisabledColor}" FontSize="12" />
+                    <WrapPanel>
+                        <Button Content="钢笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Pen}" Margin="0,0,4,4" />
+                        <Button Content="铅笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Pencil}" Margin="0,0,4,4" />
+                        <Button Content="荧光笔" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Highlighter}" Margin="0,0,4,4" />
+                        <Button Content="橡皮" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Eraser}" Margin="0,0,4,4" />
+                        <Button Content="图形" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.Shape}" Margin="0,0,4,4" />
+                        <Button Content="选择" Command="{Binding SetToolCommand}" CommandParameter="{x:Static core:ToolType.LassoSelect}" Margin="0,0,4,4" />
+                    </WrapPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Content="撤销" Command="{Binding UndoCommand}" />
+                        <Button Content="重做" Command="{Binding RedoCommand}" />
+                    </StackPanel>
+
+                    <Separator />
+
+                    <TextBlock Text="颜色" Foreground="{DynamicResource SystemChromeDisabledColor}" FontSize="12" />
+                    <WrapPanel>
+                        <Button Width="28" Height="28" Background="#242B34" Command="{Binding SetColorCommand}" CommandParameter="#242B34" />
+                        <Button Width="28" Height="28" Background="#D63A3A" Command="{Binding SetColorCommand}" CommandParameter="#D63A3A" />
+                        <Button Width="28" Height="28" Background="#2F6FDB" Command="{Binding SetColorCommand}" CommandParameter="#2F6FDB" />
+                        <Button Width="28" Height="28" Background="#2F9E5A" Command="{Binding SetColorCommand}" CommandParameter="#2F9E5A" />
+                        <Button Width="28" Height="28" Background="#E6A23C" Command="{Binding SetColorCommand}" CommandParameter="#E6A23C" />
+                    </WrapPanel>
+
+                    <TextBlock Text="粗细" Foreground="{DynamicResource SystemChromeDisabledColor}" FontSize="12" />
+                    <Slider Minimum="0.5" Maximum="40" Value="{Binding ActivePen.Thickness, Mode=TwoWay}" />
+
+                    <TextBlock Text="透明度" Foreground="{DynamicResource SystemChromeDisabledColor}" FontSize="12" />
+                    <Slider Minimum="0.1" Maximum="1" Value="{Binding ActivePen.Opacity, Mode=TwoWay}" />
+
+                    <Separator />
+
+                    <TextBlock Text="{Binding ToolText}" TextWrapping="Wrap" Foreground="{DynamicResource SystemChromeDisabledColor}" FontSize="12" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ===== 中央文档工作区 ===== -->
+        <Border Background="{StaticResource CanvasBrush}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <controls:InkCanvas x:Name="InkSurface"
+                       Session="{Binding Current}"
+                       PageIndex="{Binding PageIndex}"
+                       PageImage="{Binding CurrentImage}"
+                       PageDisplayWidth="{Binding ImageDisplayWidth}"
+                       PageDisplayHeight="{Binding ImageDisplayHeight}"
+                       PagePointWidth="{Binding PagePointWidth}"
+                       PagePointHeight="{Binding PagePointHeight}"
+                       CurrentTool="{Binding CurrentTool}"
+                       Pen="{Binding ActivePen}"
+                       CurrentShape="{Binding CurrentShape}"
+                       EraserSize="{Binding EraserSize}"
+                       Width="{Binding ImageDisplayWidth}"
+                       Height="{Binding ImageDisplayHeight}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Margin="24" />
+            </ScrollViewer>
+        </Border>
+
+    </DockPanel>
+</Window>

@@ -1,0 +1,17 @@
+# .NET 构建产物
+bin/
+obj/
+*.user
+.vs/
+*.suo
+
+# 打包产物
+*.deb
+*.zip
+*.apk
+*.sha256
+artifacts/
+manifest-*.json
+
+# 运行时
+*.log

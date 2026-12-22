@@ -1,0 +1,108 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ===== 测试（Linux 真实执行） =====
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 运行单元测试
+        run: dotnet test src/SecretNote.Tests/SecretNote.Tests.csproj -c Release
+
+  # ===== Windows x64 便携版 =====
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 发布 Windows x64 自包含
+        run: dotnet publish src/SecretNote.App/SecretNote.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/win-x64
+      - name: 打包 ZIP
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/win-x64/* -DestinationPath Secret-Note-v${{ github.ref_name }}-win-x64.zip
+      - name: 计算 SHA-256
+        shell: pwsh
+        run: (Get-FileHash Secret-Note-v${{ github.ref_name }}-win-x64.zip -Algorithm SHA256).Hash.ToLower() | Out-File Secret-Note-v${{ github.ref_name }}-win-x64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            Secret-Note-v${{ github.ref_name }}-win-x64.zip
+            Secret-Note-v${{ github.ref_name }}-win-x64.zip.sha256
+
+  # ===== Linux Debian (amd64) =====
+  build-linux:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 发布 Linux x64 自包含
+        run: dotnet publish src/SecretNote.App/SecretNote.App.csproj -c Release -r linux-x64 --self-contained true -o artifacts/linux-x64
+      - name: 打包 DEB
+        run: bash scripts/package-deb.sh "${{ github.ref_name }}" artifacts/linux-x64
+      - name: 计算 SHA-256
+        run: sha256sum Secret-Note-v${{ github.ref_name }}-amd64.deb > Secret-Note-v${{ github.ref_name }}-amd64.deb.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: |
+            Secret-Note-v${{ github.ref_name }}-amd64.deb
+            Secret-Note-v${{ github.ref_name }}-amd64.deb.sha256
+
+  # ===== Android APK =====
+  build-android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 安装 Android workload
+        run: dotnet workload install android
+      - name: 构建 APK
+        run: dotnet publish src/SecretNote.Platform.Android/SecretNote.Platform.Android.csproj -c Release -f net8.0-android -o artifacts/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: artifacts/android/**/*.apk
+
+  # ===== 创建 Release（含 Manifest） =====
+  release:
+    needs: [build-windows, build-linux, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: 生成更新 Manifest
+        run: bash scripts/generate-manifest.sh "${{ github.ref_name }}"
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/**/Secret-Note-*.zip
+            artifacts/**/Secret-Note-*.deb
+            artifacts/**/Secret-Note-*.apk
+            artifacts/**/*.sha256
+            manifest-*.json
+          generate_release_notes: true

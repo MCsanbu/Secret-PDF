@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Product>Secret-Note</Product>
+    <Authors>Secret-Note Contributors</Authors>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
