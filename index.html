@@ -190,7 +190,7 @@
   <div class="wrap hero">
     <div class="hero-left">
       <span class="margin-note">读与写，本是一件事</span>
-      <span class="badge"><span class="dot"></span>v1.2.0 · Windows 64 位便携版 · 解压即用</span>
+      <span class="badge"><span class="dot"></span>v1.3.0 · Windows 64 位便携版 · 解压即用</span>
       <h1>轻量、流畅的<br><span class="under">PDF 查看与批注<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 42 5, 74 17, 116 11 S 186 4, 226 10 S 276 16, 297 7" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></span>工具</h1>
       <p class="lead">一张可以随手写的纸，而不是又一个 PDF 阅读器。低内存占用、笔迹再多也不卡、无缝连续滚动——无需安装，解压后双击即用。</p>
       <div class="hero-actions">
@@ -223,7 +223,7 @@
           <span class="tbtn">✥ 拖动</span>
           <span class="tsep"></span>
           <span class="sw red"></span><span class="sw blue"></span><span class="sw green"></span><span class="sw yellow"></span>
-          <span class="tbtn">粗细 3.0</span>
+          <span class="tbtn">粗细 1.0</span>
           <span class="tsep"></span>
           <span class="tbtn">−</span><span class="tbtn">128%</span><span class="tbtn">＋</span>
         </div>
@@ -277,7 +277,7 @@
         </div>
         <div class="prose-card">
           <h3>随手批注</h3>
-          <p>画笔支持 1–40 pt 可调粗细与任意颜色；橡皮擦支持 6–500 px 可调大小，可点 -100 / -10 / +10 / +100 快速调节，采用「局部擦除」，只擦掉光标划过的那一小段。</p>
+          <p>画笔默认 1 pt，支持 0.1–40 pt 可调粗细（含 0.1–0.9 pt 细线，步进 0.1）与任意颜色；橡皮擦支持 6–500 px 可调大小，可点 -100 / -10 / +10 / +100 快速调节，采用「局部擦除」，只擦掉光标划过的那一小段。</p>
         </div>
         <div class="prose-card">
           <h3>无损保存</h3>
@@ -312,13 +312,17 @@
           <h3><mark>按需显示 + 快捷工具栏</mark></h3>
           <p>选中哪个工具，就只显示该工具自己的配置，界面更简洁。右下角悬浮快捷工具栏用简洁图标切换拖动 / 画笔 / 橡皮擦，与顶部工具栏完全同步。</p>
         </div>
+        <div class="note-card">
+          <h3><mark>网络驱动器友好</mark></h3>
+          <p>打开共享目录或映射网络盘上的 PDF 时自动缓存到本地，阅读与渲染不再依赖网络连接；即使网络休眠、临时断线或长时间放置，也能继续流畅翻页，批注先存本地再自动同步回原位置。</p>
+        </div>
       </div>
 
       <div class="grid-2" style="margin-top:24px">
         <div class="note-card">
           <h3>批注能力一览</h3>
           <div class="list">
-            <div class="item"><span class="mark">✓</span><div><h4>画笔</h4><p>快捷键 P · 颜色块 / 自选颜色 · 粗细 1–40 pt</p></div></div>
+            <div class="item"><span class="mark">✓</span><div><h4>画笔</h4><p>快捷键 P · 颜色块 / 自选颜色 · 粗细 0.1–40 pt（默认 1 pt，步进 0.1）</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>橡皮擦</h4><p>快捷键 E · 可调大小 6–500 px · -100/-10/+10/+100 快速调节 · 局部擦除不漏擦</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>矢量导出</h4><p>Ctrl+Shift+S 将笔迹以矢量线条写入新 PDF，原文件不改动</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>打印</h4><p>Windows 原生打印对话框，选打印机 / 范围 / 份数，300 DPI 输出，批注所见即所得</p></div></div>
@@ -330,7 +334,7 @@
             <div class="item"><span class="mark">✓</span><div><h4>打开文件</h4><p>点击「打开 PDF」，或直接把 PDF 拖入窗口</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>缩放 / 翻页</h4><p>最高 5000% 放大 · 长按「放大 / 缩小」连续缩放 · ±100% 快捷按钮 · Ctrl+滚轮缩放 · 滚轮连续滚动 · PageUp/PageDown 整页跳转</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>撤销 / 保存</h4><p>Ctrl+Z / Ctrl+Y 撤销重做 · Ctrl+S 保存批注</p></div></div>
-            <div class="item"><span class="mark">✓</span><div><h4>打印 / 全屏</h4><p>Ctrl+P 打印 · Ctrl+Shift+P 预览 · F11 全屏阅读 · 最近文件一键重开</p></div></div>
+            <div class="item"><span class="mark">✓</span><div><h4>打印 / 全屏</h4><p>Ctrl+P 直接调用 Windows 原生打印 · F11 全屏阅读</p></div></div>
           </div>
         </div>
       </div>
@@ -379,7 +383,7 @@
           <span>文件大小约 71 MB</span>
           <span>Windows 10 / 11（64 位）</span>
           <span>免安装 · 便携版</span>
-          <span>v1.2.0</span>
+          <span>v1.3.0</span>
         </div>
       </div>
     </div>

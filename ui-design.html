@@ -437,8 +437,6 @@
           <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13h10l2-6H1l2 6zM5 7V4a2 2 0 014 0v3"/></svg>保存</button>
           <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v9M5 8l3 3 3-3M3 13h10"/></svg>导出</button>
           <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5V3h8v2M4 11H2V6h12v5h-2M4 11h8v3H4v-3z"/></svg>打印</button>
-          <button class="btn ghost"><svg class="ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8h6"/></svg>最近</button>
-          <span class="tb-sep"></span>
           <button class="btn ghost">‹</button>
           <div class="pg"><input class="field" value="2" aria-label="页码"><span class="tot">/ 14</span></div>
           <button class="btn ghost">›</button>
@@ -477,7 +475,7 @@
           <span class="tb-sep"></span>
           <span class="lbl">粗细</span>
           <div class="stepper" aria-label="画笔粗细">
-            <button data-width="-1">−</button><span class="val" id="widthVal">3 px</span><button data-width="1">+</button>
+            <button data-width="-1">−</button><span class="val" id="widthVal">1.0 pt</span><button data-width="1">+</button>
           </div>
           <span class="tb-sep"></span>
           <span class="legend"><span>P 画笔</span><span>Ctrl+Z 撤销</span></span>
@@ -649,7 +647,7 @@
     var zoomVal = document.getElementById('zoomVal');
     var widthVal = document.getElementById('widthVal');
     var eraserVal = document.getElementById('eraserVal');
-    var zoom = 140, width = 3, esz = 28, color = '#d63a3a';
+    var zoom = 140, width = 1, esz = 28, color = '#d63a3a';
 
     function configFor(tool){
       penConfig.classList.toggle('hide', tool !== 'pen');
@@ -677,8 +675,8 @@
     // 画笔粗细
     document.querySelectorAll('[data-width]').forEach(function(b){
       b.addEventListener('click', function(){
-        width = Math.max(1, Math.min(40, width + parseInt(b.getAttribute('data-width'))));
-        widthVal.textContent = width + ' px';
+        width = Math.max(0.1, Math.min(40, Math.round((width + parseInt(b.getAttribute('data-width')) * 0.1) * 10) / 10));
+        widthVal.textContent = width.toFixed(1) + ' pt';
       });
     });
 
