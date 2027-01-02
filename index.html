@@ -192,7 +192,7 @@
   <div class="wrap hero">
     <div class="hero-left">
       <span class="margin-note">读与写，本是一件事</span>
-      <span class="badge"><span class="dot"></span>v1.7.0 · Windows 64 位便携版 · 解压即用</span>
+      <span class="badge"><span class="dot"></span>v1.8.0 · Windows 64 位便携版 · 解压即用</span>
       <h1>轻量、流畅的<br><span class="under">PDF 查看与批注<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 42 5, 74 17, 116 11 S 186 4, 226 10 S 276 16, 297 7" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></span>工具</h1>
       <p class="lead">一张可以随手写的纸，而不是又一个 PDF 阅读器。低内存占用、笔迹再多也不卡、无缝连续滚动——无需安装，解压后双击即用。</p>
       <div class="hero-actions">
@@ -302,7 +302,7 @@
       <div class="grid-2">
         <div class="note-card">
           <h3><mark>低内存占用，笔迹多了也不卡</mark></h3>
-          <p>分层缓存 + 增量重绘：已完成的笔迹合并进缓存位图，书写时只刷新笔锋经过的小区域；橡皮擦通过空间索引快速定位笔迹，只重绘受影响的小块，快速划过也不漏擦。经上万笔画压力测试仍保持流畅。</p>
+          <p>分层缓存 + 增量重绘：已完成的笔迹合并进缓存位图，书写时只刷新笔锋经过的小区域。橡皮擦改为批量轨迹擦除：一整段拖动一次处理，每条候选笔迹只遍历一遍点集，结合空间索引与包围盒缓存，笔迹上千时快速划过也跟手不卡。经上万笔画压力测试仍保持流畅。</p>
         </div>
         <div class="note-card">
           <h3><mark>触摸屏优化 · 平滑缩放</mark></h3>
@@ -322,7 +322,7 @@
         </div>
         <div class="note-card">
           <h3><mark>一体化纸墨界面</mark></h3>
-          <p>系统标题栏融入应用：最上面一行就是纸色标题栏，含应用图标、文件名与最小化 / 最大化 / 关闭按钮，拖动即可移动窗口、双击最大化；画布四周与页面间隙同样统一为纸色，白纸页像一张纸浮在纸面上。</p>
+          <p>系统标题栏融入应用：最上面一行就是纸色标题栏，含应用图标、文件名与最小化 / 最大化 / 关闭按钮，拖动即可移动窗口、双击最大化；画布四周与页面间隙同样统一为纸色，相邻页面间距压到最小并保留一线细缝，白纸页像连续铺开的纸面。</p>
         </div>
         <div class="note-card">
           <h3><mark>跨页书写 · 橡皮擦按 pt 等比缩放</mark></h3>
@@ -406,7 +406,7 @@
           <span>文件大小约 71 MB</span>
           <span>Windows 10 / 11（64 位）</span>
           <span>免安装 · 便携版</span>
-          <span>v1.7.0</span>
+          <span>v1.8.0</span>
         </div>
       </div>
     </div>
