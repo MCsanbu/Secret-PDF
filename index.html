@@ -192,7 +192,7 @@
   <div class="wrap hero">
     <div class="hero-left">
       <span class="margin-note">读与写，本是一件事</span>
-      <span class="badge"><span class="dot"></span>v1.5.0 · Windows 64 位便携版 · 解压即用</span>
+      <span class="badge"><span class="dot"></span>v1.6.0 · Windows 64 位便携版 · 解压即用</span>
       <h1>轻量、流畅的<br><span class="under">PDF 查看与批注<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 12 C 42 5, 74 17, 116 11 S 186 4, 226 10 S 276 16, 297 7" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></span>工具</h1>
       <p class="lead">一张可以随手写的纸，而不是又一个 PDF 阅读器。低内存占用、笔迹再多也不卡、无缝连续滚动——无需安装，解压后双击即用。</p>
       <div class="hero-actions">
@@ -281,7 +281,7 @@
         </div>
         <div class="prose-card">
           <h3>随手批注</h3>
-          <p>画笔默认 1 pt，支持 0.1–40 pt 可调粗细（含 0.1–0.9 pt 细线，步进 0.1）与任意颜色；橡皮擦支持 6–500 px 可调大小，可点 -100 / -10 / +10 / +100 快速调节，采用「局部擦除」，只擦掉光标划过的那一小段。</p>
+          <p>画笔默认 1 pt，支持 0.1–40 pt 可调粗细（含 0.1–0.9 pt 细线，步进 0.1）与任意颜色；橡皮擦支持 2–300 pt 可调大小（默认 20 pt），按页面 pt 等比缩放——放大时光标与可擦范围同步放大、缩小时同步缩小，所见即所擦。</p>
         </div>
         <div class="prose-card">
           <h3>无损保存</h3>
@@ -325,6 +325,10 @@
           <p>系统标题栏融入应用：最上面一行就是纸色标题栏，含应用图标、文件名与最小化 / 最大化 / 关闭按钮，拖动即可移动窗口、双击最大化；画布四周与页面间隙同样统一为纸色，白纸页像一张纸浮在纸面上。</p>
         </div>
         <div class="note-card">
+          <h3><mark>跨页书写 · 橡皮擦按 pt 等比缩放</mark></h3>
+          <p>连续滚动时，一笔可以从当前页底部写到下一页顶部，自动在页边断开并接续；拖到画布上下边缘稍作停留即自动滚动，滚动到下一页后笔迹自动接续。橡皮擦大小改为页面 pt 计量（2–300 pt，默认 20 pt），放大 / 缩小时光标与真实可擦除范围始终一致。</p>
+        </div>
+        <div class="note-card">
           <h3><mark>护眼模式 · 全窗口蓝光过滤 0–100%</mark></h3>
           <p>工具栏「护眼设置」弹出纸墨圆角二级菜单：总开关 + 0–100% 强度滑杆 + 0 / 25 / 50 / 75 / 100% 预设档位。滤色覆盖整个窗口（标题栏、工具栏、状态栏与阅读区），鼠标完全穿透不影响书写与点击；设置自动保存，下次启动自动生效。</p>
         </div>
@@ -335,7 +339,8 @@
           <h3>批注能力一览</h3>
           <div class="list">
             <div class="item"><span class="mark">✓</span><div><h4>画笔</h4><p>快捷键 P · 颜色块 / 自选颜色 · 粗细 0.1–40 pt（默认 1 pt，步进 0.1）</p></div></div>
-            <div class="item"><span class="mark">✓</span><div><h4>橡皮擦</h4><p>快捷键 E · 可调大小 6–500 px · -100/-10/+10/+100 快速调节 · 局部擦除不漏擦</p></div></div>
+            <div class="item"><span class="mark">✓</span><div><h4>橡皮擦</h4><p>快捷键 E · 大小 2–300 pt 可调（默认 20 pt，按 pt 等比缩放、所见即所擦）· -10/-1/+1/+10 快速调节 · 局部擦除不漏擦</p></div></div>
+            <div class="item"><span class="mark">✓</span><div><h4>跨页书写</h4><p>一笔从当前页页边继续写到相邻页面，页边自动接续；拖到画布上下边缘自动滚动并继续书写，跨页笔迹整体撤销 / 重做</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>矢量导出</h4><p>Ctrl+Shift+S 将笔迹以矢量线条写入新 PDF，原文件不改动</p></div></div>
             <div class="item"><span class="mark">✓</span><div><h4>打印</h4><p>纸墨圆角打印对话框：打印机 / 份数 / 范围（全部、当前页、自定义）/ 方向 / 纸张 / 双面，「更多」进入系统打印首选项，300 DPI 输出，批注所见即所得</p></div></div>
           </div>
@@ -396,7 +401,7 @@
           <span>文件大小约 71 MB</span>
           <span>Windows 10 / 11（64 位）</span>
           <span>免安装 · 便携版</span>
-          <span>v1.5.0</span>
+          <span>v1.6.0</span>
         </div>
       </div>
     </div>
